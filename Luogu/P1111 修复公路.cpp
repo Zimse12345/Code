@@ -1,0 +1,42 @@
+#include <bits/stdc++.h>
+//#define int long long
+using namespace std;
+
+const int N=1.01e6,mod=998244353;
+int n,m,fa[N],sz[N]; 
+struct edge{
+	int u,v,t;
+	edge(int u=0,int v=0,int t=0):u(u),v(v),t(t){}
+	bool operator < (const edge& _)const{return t<_.t;}
+}e[N];
+
+inline int Find(int x){
+	if(x!=fa[x])fa[x]=Find(fa[x]);
+	return fa[x];
+}
+
+signed main(){
+	scanf("%d%d",&n,&m);
+	for(int i=1;i<=n;i++)fa[i]=i,sz[i]=1;
+	for(int i=1;i<=m;i++)scanf("%d%d%d",&e[i].u,&e[i].v,&e[i].t);
+	sort(e+1,e+m+1);
+	int ans=-1;
+	for(int i=1,cnt=n;i<=m;i++){
+		int x=Find(e[i].u);
+		int y=Find(e[i].v);
+		if(x!=y){
+			if(sz[x]<sz[y])swap(x,y);
+			//x <- y 
+			fa[y]=x,sz[x]+=sz[y],--cnt;
+		}
+		if(cnt==1){
+			ans=e[i].t;
+			break;
+		}
+	}
+	printf("%d\n",ans);
+    return 0;
+}
+
+
+

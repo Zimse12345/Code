@@ -1,60 +1,47 @@
-#include <cstdio>
-#include <algorithm>
-#include <cstring>
-#include <vector>
-#include <cmath>
-#include <set>
-#include <map>
-#include <queue>
-#include <stack>
-#include <iostream>
-#include <cstdlib>
-#include <ctime>
-
-#define ll long long
-#define ull unsigned long long
-
+#include <bits/stdc++.h>
+//#define int long long
 using namespace std;
 
-int read(){int qrx=0,qry=1;char qrc=getchar();
-while(qrc<'0'||qrc>'9'){if(qrc=='-'){qry=-1,qrc=getchar();}else qrc=getchar();}
-while(qrc>='0'&&qrc<='9')qrx=qrx*10+qrc-48,qrc=getchar();return qrx*qry;}
-
-const int N=1e5+7,Mod=998244353,INF=1e9+7;
-int n,m,k,fa[N],cnt[N],ans;
+const int N=1.01e6,mod=998244353;
+int n,m,k,fa[N],sz[N]; 
 struct edge{
-	int u,v,w;
-	edge(int u=0,int v=0,int w=0):u(u),v(v),w(w){}
-	bool operator <(const edge& A)const{return w<A.w;}
+	int u,v,t;
+	edge(int u=0,int v=0,int t=0):u(u),v(v),t(t){}
+	bool operator < (const edge& _)const{return t<_.t;}
 }e[N];
 
-int F(int x){
-	if(fa[x]!=x)fa[x]=F(fa[x]);
+inline int Find(int x){
+	if(x!=fa[x])fa[x]=Find(fa[x]);
 	return fa[x];
 }
 
-int main(){
-	n=read(),m=read(),k=read();
-	for(int i=1,u,v,w;i<=m;i++)u=read(),v=read(),w=read(),e[i]=edge(u,v,w);
+signed main(){
+	scanf("%d%d%d",&n,&m,&k);
+	for(int i=1;i<=n;i++)fa[i]=i,sz[i]=1;
+	for(int i=1;i<=m;i++)scanf("%d%d%d",&e[i].u,&e[i].v,&e[i].t);
 	sort(e+1,e+m+1);
-	for(int i=1;i<=n;i++)fa[i]=i,cnt[i]=1;
-	if(n==k){
+	int sum=0,ans=0;
+	if(k==n){
 		printf("0\n");
 		return 0;
 	}
-	for(int i=1;i<=m;i++){
-		int u=e[i].u,v=e[i].v,w=e[i].w;
-		int A=F(u),B=F(v);
-		if(A!=B){
-			if(cnt[A]<cnt[B])fa[A]=B,cnt[B]+=cnt[A];
-			else fa[B]=A,cnt[A]+=cnt[B];
-			ans+=w,--n;
+	for(int i=1,cnt=n;i<=m;i++){
+		int x=Find(e[i].u);
+		int y=Find(e[i].v);
+		if(x!=y){
+			if(sz[x]<sz[y])swap(x,y);
+			fa[y]=x,sz[x]+=sz[y],--cnt;
+			sum+=e[i].t;
 		}
-		if(n==k){
-			printf("%d\n",ans);
-			return 0;
+		if(cnt==k){
+			ans=1;
+			break;
 		}
 	}
-	printf("No Answer\n");
-	return 0;
+	if(ans)printf("%d\n",sum);
+	else printf("No Answer\n");
+    return 0;
 }
+
+
+
